@@ -34,6 +34,14 @@ A hero pins and handwritten words write themselves across it, left to right, as 
 | `data-burst-border` | 1px border colour, e.g. `#111111` |
 | `data-scrawl-fade` | Scrawl opacity once the burst starts (1 = no fade, 0.4 = faded back) |
 
+### Glide into the next section (optional)
+| Setting | What it does |
+|---|---|
+| `data-glide="on"` | After the zoom, the image stays pinned while the next section (e.g. mini-card bubbles) glides up over it |
+| `data-glide-gap` | Gap in px between the zoom headline and the first bubble |
+| `data-glide-read` | Once the bubbles pop in, they stay still for this many screens of scrolling before gliding up (default 0.6) |
+| `data-glide-hold` | Keep the image pinned longer at the end (screens) |
+
 Speed: `STEP` (per line), `LIFT` (heading slide-off), `HOLD` at the top of the script. The hero must fit within one screen to stay still while writing.
 
 ### Install

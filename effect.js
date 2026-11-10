@@ -290,8 +290,8 @@ document.querySelectorAll('.scrawl').forEach(el=>{
 
   const scene=document.createElement('div');scene.className='scrawl-scene';
   const glideNext=()=>{const n=scene.nextElementSibling;return n&&(n.matches('section')?n:n.querySelector('section.page-section'))};
-  let glEl=null;
-  const unGlide=()=>{if(glEl){const gs=glideNext();if(gs)gs.classList.remove('intro-wait');Object.assign(glEl.style,{marginTop:'',position:'',zIndex:'',background:''});const b=glEl.querySelector('.section-background');if(b)b.style.display='';glEl.querySelectorAll('.section-border,.section-background-overlay').forEach(x=>x.style.removeProperty('background'));glEl=null}};
+  let glEl=null,READ=0;
+  const unGlide=()=>{if(glEl){const gs=glideNext();if(gs)gs.classList.remove('intro-wait');Object.assign(glEl.style,{marginTop:'',position:'',zIndex:'',background:'',transform:''});const b=glEl.querySelector('.section-background');if(b)b.style.display='';glEl.querySelectorAll('.section-border,.section-background-overlay').forEach(x=>x.style.removeProperty('background'));glEl=null}};
   const size=()=>{if(!scene.isConnected)return;
     const sh=sec.getBoundingClientRect().height;
     if(glide){const n=scene.nextElementSibling,ns=glideNext();
@@ -304,7 +304,9 @@ document.querySelectorAll('.scrawl').forEach(el=>{
         let D=0;const hsp=win&&win.querySelector('.sz-head span'),fc=n.querySelector('.mini-card,.rv-bubble');
         if(hsp&&fc){const tf=fc.style.transform;fc.style.transform='none';const off=fc.getBoundingClientRect().top-n.getBoundingClientRect().top;fc.style.transform=tf;
           D=hsp.getBoundingClientRect().bottom-sec.getBoundingClientRect().top+num(ds.glideGap,24)-off}
-        scene.style.height=(sh+innerHeight*PRE+Math.max(0,nh-innerHeight+D)+innerHeight*num(ds.glideHold,0))+'px';
+        /* data-glide-read: once the bubbles pop in they stay still for this many screens of scrolling, then glide up */
+        READ=innerHeight*num(ds.glideRead,.6);
+        scene.style.height=(sh+innerHeight*PRE+READ+Math.max(0,nh-innerHeight+D)+innerHeight*num(ds.glideHold,0))+'px';
         Object.assign(scene.style,{position:'relative',zIndex:'1'});
         Object.assign(n.style,{marginTop:(innerHeight-sh-nh)+'px',position:'relative',zIndex:'2'});
         return}}
@@ -348,7 +350,9 @@ document.querySelectorAll('.scrawl').forEach(el=>{
   };
   const unlinkNext=()=>{if(nxEl)Object.assign(nxEl.style,{marginTop:'',position:'',zIndex:''});const ns=nextSec();if(ns){ns.classList.remove('intro-wait');ns.style.top='';ns.style.removeProperty('--header-bottom');ns.style.removeProperty('min-height')}sec.style.removeProperty('min-height');sec._full=0;nxEl=null;sec.style.opacity='';sec.style.pointerEvents=''};
   const update=()=>{if(!scene.isConnected)return;
-    if(nextMode){linkNext();const d=scene.getBoundingClientRect().bottom<=sec.offsetHeight+1;sec.style.opacity=d?'0':'';sec.style.pointerEvents=d?'none':'';const ns=nextSec();if(ns)ns.classList.toggle('intro-wait',!d)}tgt=clamp(-scene.getBoundingClientRect().top/innerHeight,0,PRE+B);if(!raf)raf=requestAnimationFrame(tick)};
+    if(nextMode){linkNext();const d=scene.getBoundingClientRect().bottom<=sec.offsetHeight+1;sec.style.opacity=d?'0':'';sec.style.pointerEvents=d?'none':'';const ns=nextSec();if(ns)ns.classList.toggle('intro-wait',!d)}tgt=clamp(-scene.getBoundingClientRect().top/innerHeight,0,PRE+B);
+    if(glEl&&READ){const s=-scene.getBoundingClientRect().top;glEl.style.transform='translateY('+(clamp(s-innerHeight*PRE,0,READ)-READ).toFixed(1)+'px)'}
+    if(!raf)raf=requestAnimationFrame(tick)};
   const check=()=>{
     const edit=document.body.classList.contains('sqs-edit-mode-active');
     if(edit&&scene.isConnected){unlinkNext();unGlide();scene.replaceWith(sec);if(content)content.style.transform='';el.style.opacity='';el.style.transform=''}
