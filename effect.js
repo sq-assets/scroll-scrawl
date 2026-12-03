@@ -1,3 +1,5 @@
+/* phones: ignore the height change when the browser bar shows/hides, so nothing jumps mid-scroll */
+var __scVH=(()=>{let w=innerWidth,h=innerHeight;const touch=matchMedia('(hover:none)').matches;return()=>{if(!touch||innerWidth!==w){w=innerWidth;h=innerHeight}return h}})();
 document.querySelectorAll('.scrawl').forEach(el=>{
   const sec=el.closest('.page-section');if(!sec)return;
   const ds=el.dataset;
@@ -83,7 +85,7 @@ document.querySelectorAll('.scrawl').forEach(el=>{
     const hbv=()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-bottom'))||0;
     const own=!(sec.querySelector('.minirow')&&innerWidth>=768);
     const sc=own?document.createElement('div'):null;if(sc)sc.className='scrawl-scene';
-    const sz=()=>{if(sc&&sc.isConnected)sc.style.height=(sec.getBoundingClientRect().height+innerHeight*(INTRO+.3))+'px'};
+    const sz=()=>{if(sc&&sc.isConnected)sc.style.height=(sec.getBoundingClientRect().height+__scVH()*(INTRO+.3))+'px'};
     let cur=0,tgt=0,raf=null;
     const paint=()=>{
       words.forEach((w,i)=>{const t=clamp(cur/STEP-i);w.style.setProperty('--p',(t*106-6).toFixed(1)+'%')});
@@ -102,7 +104,7 @@ document.querySelectorAll('.scrawl').forEach(el=>{
     const tick=()=>{cur+=(tgt-cur)*SMOOTH;if(Math.abs(tgt-cur)<.001)cur=tgt;paint();raf=cur!==tgt?requestAnimationFrame(tick):null};
     const update=()=>{
       const host=sc?(sc.isConnected?sc:null):sec.closest('.mini-scene');
-      if(!host){tgt=0}else tgt=clamp((-host.getBoundingClientRect().top)/innerHeight,0,INTRO);
+      if(!host){tgt=0}else tgt=clamp((-host.getBoundingClientRect().top)/__scVH(),0,INTRO);
       if(!raf)raf=requestAnimationFrame(tick)};
     if(sc){const chk=()=>{const ed=document.body.classList.contains('sqs-edit-mode-active');
         if(ed&&sc.isConnected){sc.replaceWith(sec);el.style.transform='';lifters.forEach(b=>b.style.transform='')}
@@ -305,16 +307,16 @@ document.querySelectorAll('.scrawl').forEach(el=>{
         if(hsp&&fc){const tf=fc.style.transform;fc.style.transform='none';const off=fc.getBoundingClientRect().top-n.getBoundingClientRect().top;fc.style.transform=tf;
           D=hsp.getBoundingClientRect().bottom-sec.getBoundingClientRect().top+num(ds.glideGap,24)-off}
         /* data-glide-read: once the bubbles pop in they stay still for this many screens of scrolling, then glide up */
-        READ=innerHeight*num(ds.glideRead,.6);
-        scene.style.height=(sh+innerHeight*PRE+READ+Math.max(0,nh-innerHeight+D)+innerHeight*num(ds.glideHold,0))+'px';
+        READ=__scVH()*num(ds.glideRead,.6);
+        scene.style.height=(sh+__scVH()*PRE+READ+Math.max(0,nh-__scVH()+D)+__scVH()*num(ds.glideHold,0))+'px';
         Object.assign(scene.style,{position:'relative',zIndex:'1'});
         /* hold with the browser's own sticky (smooth), not a transform that chases the scroll (that wobbles) */
         let w=n._wrap;if(!w){n._pt=getComputedStyle(n).paddingTop;w=document.createElement('div');w.className='scrawl-glwrap';n.before(w);w.append(n);const gap=document.createElement('div');gap.className='scrawl-glgap';w.append(gap);n._wrap=w}
-        Object.assign(w.style,{marginTop:(innerHeight-sh-nh-READ)+'px',position:'relative',zIndex:'2'});w.querySelector('.scrawl-glgap').style.height=READ+'px';
+        Object.assign(w.style,{marginTop:(__scVH()-sh-nh-READ)+'px',position:'relative',zIndex:'2'});w.querySelector('.scrawl-glgap').style.height=READ+'px';
         Object.assign(n.style,{marginTop:'0px',zIndex:'2',transform:''});n.style.setProperty('position','sticky','important');if(n._pt)n.style.setProperty('padding-top',n._pt,'important');
-        n.style.top=((w.getBoundingClientRect().top-scene.getBoundingClientRect().top)-innerHeight*PRE)+'px';
+        n.style.top=((w.getBoundingClientRect().top-scene.getBoundingClientRect().top)-__scVH()*PRE)+'px';
         return}}
-    scene.style.height=(sh+innerHeight*(PRE+B+HOLD))+'px'};
+    scene.style.height=(sh+__scVH()*(PRE+B+HOLD))+'px'};
   reSize=()=>size();
   let cur=0,tgt=0,raf=null;
   const paint=()=>{
@@ -354,7 +356,7 @@ document.querySelectorAll('.scrawl').forEach(el=>{
   };
   const unlinkNext=()=>{if(nxEl)Object.assign(nxEl.style,{marginTop:'',position:'',zIndex:''});const ns=nextSec();if(ns){ns.classList.remove('intro-wait');ns.style.top='';ns.style.removeProperty('--header-bottom');ns.style.removeProperty('min-height')}sec.style.removeProperty('min-height');sec._full=0;nxEl=null;sec.style.opacity='';sec.style.pointerEvents=''};
   const update=()=>{if(!scene.isConnected)return;
-    if(nextMode){linkNext();const d=scene.getBoundingClientRect().bottom<=sec.offsetHeight+1;sec.style.opacity=d?'0':'';sec.style.pointerEvents=d?'none':'';const ns=nextSec();if(ns)ns.classList.toggle('intro-wait',!d)}tgt=clamp(-scene.getBoundingClientRect().top/innerHeight,0,PRE+B);
+    if(nextMode){linkNext();const d=scene.getBoundingClientRect().bottom<=sec.offsetHeight+1;sec.style.opacity=d?'0':'';sec.style.pointerEvents=d?'none':'';const ns=nextSec();if(ns)ns.classList.toggle('intro-wait',!d)}tgt=clamp(-scene.getBoundingClientRect().top/__scVH(),0,PRE+B);
     if(!raf)raf=requestAnimationFrame(tick)};
   const check=()=>{
     const edit=document.body.classList.contains('sqs-edit-mode-active');
