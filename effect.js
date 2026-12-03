@@ -289,12 +289,12 @@ document.querySelectorAll('.scrawl').forEach(el=>{
   };
 
   const scene=document.createElement('div');scene.className='scrawl-scene';
-  const glideNext=()=>{const n=scene.nextElementSibling;return n&&(n.matches('section')?n:n.querySelector('section.page-section'))};
+  const glideNext=()=>{let n=scene.nextElementSibling;if(n&&n.classList.contains('scrawl-glwrap'))n=n.firstElementChild;return n&&(n.matches('section')?n:n.querySelector('section.page-section'))};
   let glEl=null,READ=0;
-  const unGlide=()=>{if(glEl){const gs=glideNext();if(gs)gs.classList.remove('intro-wait');Object.assign(glEl.style,{marginTop:'',position:'',zIndex:'',background:'',transform:''});const b=glEl.querySelector('.section-background');if(b)b.style.display='';glEl.querySelectorAll('.section-border,.section-background-overlay').forEach(x=>x.style.removeProperty('background'));glEl=null}};
+  const unGlide=()=>{if(glEl){if(glEl._wrap){const w=glEl._wrap;w.before(glEl);w.remove();glEl._wrap=null;glEl.style.top=''}const gs=glideNext();if(gs)gs.classList.remove('intro-wait');Object.assign(glEl.style,{marginTop:'',position:'',zIndex:'',background:'',transform:''});const b=glEl.querySelector('.section-background');if(b)b.style.display='';glEl.querySelectorAll('.section-border,.section-background-overlay').forEach(x=>x.style.removeProperty('background'));glEl=null}};
   const size=()=>{if(!scene.isConnected)return;
     const sh=sec.getBoundingClientRect().height;
-    if(glide){const n=scene.nextElementSibling,ns=glideNext();
+    if(glide){let n=scene.nextElementSibling;if(n&&n.classList.contains('scrawl-glwrap'))n=n.firstElementChild;const ns=glideNext();
       if(n&&ns){if(glEl&&glEl!==n)unGlide();glEl=n;if(window.ResizeObserver&&!n._ro){n._ro=new ResizeObserver(()=>size());n._ro.observe(n)}
         const b=ns.querySelector('.section-background');if(b)b.style.display='none';ns.style.background='transparent';
         ns.querySelectorAll(':scope>.section-border,:scope>.section-background-overlay').forEach(x=>{x.style.setProperty('background','transparent','important')});
@@ -308,7 +308,11 @@ document.querySelectorAll('.scrawl').forEach(el=>{
         READ=innerHeight*num(ds.glideRead,.6);
         scene.style.height=(sh+innerHeight*PRE+READ+Math.max(0,nh-innerHeight+D)+innerHeight*num(ds.glideHold,0))+'px';
         Object.assign(scene.style,{position:'relative',zIndex:'1'});
-        Object.assign(n.style,{marginTop:(innerHeight-sh-nh)+'px',position:'relative',zIndex:'2'});
+        /* hold with the browser's own sticky (smooth), not a transform that chases the scroll (that wobbles) */
+        let w=n._wrap;if(!w){w=document.createElement('div');w.className='scrawl-glwrap';n.before(w);w.append(n);n._wrap=w}
+        Object.assign(w.style,{marginTop:(innerHeight-sh-nh-READ)+'px',paddingBottom:READ+'px',position:'relative',zIndex:'2'});
+        Object.assign(n.style,{marginTop:'0px',position:'sticky',zIndex:'2',transform:''});
+        n.style.top=((w.getBoundingClientRect().top-scene.getBoundingClientRect().top)-innerHeight*PRE)+'px';
         return}}
     scene.style.height=(sh+innerHeight*(PRE+B+HOLD))+'px'};
   reSize=()=>size();
@@ -351,7 +355,6 @@ document.querySelectorAll('.scrawl').forEach(el=>{
   const unlinkNext=()=>{if(nxEl)Object.assign(nxEl.style,{marginTop:'',position:'',zIndex:''});const ns=nextSec();if(ns){ns.classList.remove('intro-wait');ns.style.top='';ns.style.removeProperty('--header-bottom');ns.style.removeProperty('min-height')}sec.style.removeProperty('min-height');sec._full=0;nxEl=null;sec.style.opacity='';sec.style.pointerEvents=''};
   const update=()=>{if(!scene.isConnected)return;
     if(nextMode){linkNext();const d=scene.getBoundingClientRect().bottom<=sec.offsetHeight+1;sec.style.opacity=d?'0':'';sec.style.pointerEvents=d?'none':'';const ns=nextSec();if(ns)ns.classList.toggle('intro-wait',!d)}tgt=clamp(-scene.getBoundingClientRect().top/innerHeight,0,PRE+B);
-    if(glEl&&READ){const s=-scene.getBoundingClientRect().top;glEl.style.transform='translateY('+(clamp(s-innerHeight*PRE,0,READ)-READ).toFixed(1)+'px)'}
     if(!raf)raf=requestAnimationFrame(tick)};
   const check=()=>{
     const edit=document.body.classList.contains('sqs-edit-mode-active');
