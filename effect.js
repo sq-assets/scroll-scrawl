@@ -309,8 +309,8 @@ document.querySelectorAll('.scrawl').forEach(el=>{
         scene.style.height=(sh+innerHeight*PRE+READ+Math.max(0,nh-innerHeight+D)+innerHeight*num(ds.glideHold,0))+'px';
         Object.assign(scene.style,{position:'relative',zIndex:'1'});
         /* hold with the browser's own sticky (smooth), not a transform that chases the scroll (that wobbles) */
-        let w=n._wrap;if(!w){w=document.createElement('div');w.className='scrawl-glwrap';n.before(w);w.append(n);n._wrap=w}
-        Object.assign(w.style,{marginTop:(innerHeight-sh-nh-READ)+'px',paddingBottom:READ+'px',position:'relative',zIndex:'2'});
+        let w=n._wrap;if(!w){w=document.createElement('div');w.className='scrawl-glwrap';n.before(w);w.append(n);const gap=document.createElement('div');gap.className='scrawl-glgap';w.append(gap);n._wrap=w}
+        Object.assign(w.style,{marginTop:(innerHeight-sh-nh-READ)+'px',position:'relative',zIndex:'2'});w.querySelector('.scrawl-glgap').style.height=READ+'px';
         Object.assign(n.style,{marginTop:'0px',zIndex:'2',transform:''});n.style.setProperty('position','sticky','important');
         n.style.top=((w.getBoundingClientRect().top-scene.getBoundingClientRect().top)-innerHeight*PRE)+'px';
         return}}
