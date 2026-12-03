@@ -291,7 +291,7 @@ document.querySelectorAll('.scrawl').forEach(el=>{
   const scene=document.createElement('div');scene.className='scrawl-scene';
   const glideNext=()=>{let n=scene.nextElementSibling;if(n&&n.classList.contains('scrawl-glwrap'))n=n.firstElementChild;return n&&(n.matches('section')?n:n.querySelector('section.page-section'))};
   let glEl=null,READ=0;
-  const unGlide=()=>{if(glEl){if(glEl._wrap){const w=glEl._wrap;w.before(glEl);w.remove();glEl._wrap=null;glEl.style.top=''}const gs=glideNext();if(gs)gs.classList.remove('intro-wait');Object.assign(glEl.style,{marginTop:'',position:'',zIndex:'',background:'',transform:''});const b=glEl.querySelector('.section-background');if(b)b.style.display='';glEl.querySelectorAll('.section-border,.section-background-overlay').forEach(x=>x.style.removeProperty('background'));glEl=null}};
+  const unGlide=()=>{if(glEl){if(glEl._wrap){const w=glEl._wrap;w.before(glEl);w.remove();glEl._wrap=null;glEl.style.top=''}const gs=glideNext();if(gs)gs.classList.remove('intro-wait');Object.assign(glEl.style,{marginTop:'',zIndex:'',background:'',transform:''});glEl.style.removeProperty('position');const b=glEl.querySelector('.section-background');if(b)b.style.display='';glEl.querySelectorAll('.section-border,.section-background-overlay').forEach(x=>x.style.removeProperty('background'));glEl=null}};
   const size=()=>{if(!scene.isConnected)return;
     const sh=sec.getBoundingClientRect().height;
     if(glide){let n=scene.nextElementSibling;if(n&&n.classList.contains('scrawl-glwrap'))n=n.firstElementChild;const ns=glideNext();
@@ -311,7 +311,7 @@ document.querySelectorAll('.scrawl').forEach(el=>{
         /* hold with the browser's own sticky (smooth), not a transform that chases the scroll (that wobbles) */
         let w=n._wrap;if(!w){w=document.createElement('div');w.className='scrawl-glwrap';n.before(w);w.append(n);n._wrap=w}
         Object.assign(w.style,{marginTop:(innerHeight-sh-nh-READ)+'px',paddingBottom:READ+'px',position:'relative',zIndex:'2'});
-        Object.assign(n.style,{marginTop:'0px',position:'sticky',zIndex:'2',transform:''});
+        Object.assign(n.style,{marginTop:'0px',zIndex:'2',transform:''});n.style.setProperty('position','sticky','important');
         n.style.top=((w.getBoundingClientRect().top-scene.getBoundingClientRect().top)-innerHeight*PRE)+'px';
         return}}
     scene.style.height=(sh+innerHeight*(PRE+B+HOLD))+'px'};
